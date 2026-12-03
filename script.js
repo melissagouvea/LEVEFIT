@@ -1,29 +1,26 @@
+
 /* ===== LEVE FIT | script.js =====
    Tudo que é editável fica no bloco CONFIG logo abaixo. */
 'use strict';
 
 const CONFIG = {
-  // Endpoint do Google Apps Script já implantado
+  // Endpoint do Google Apps Script
   ENDPOINT: 'https://script.google.com/macros/s/AKfycby0YFKJiCAz28KzfydDbk-GgURaPJgs7ExD_bQNVhYSbKhy6Zbt0mOFyY6TjsfGm5kc/exec',
   ORIGEM: 'Landing page Leve Fit - e-book',
   PDF: 'assets/ebook-levefit.pdf',
+  NOME_PDF: 'Ebook-Leve-Fit.pdf',
   TIMEOUT_MS: 20000,
-
-  // Deixe '' até ter o link oficial.
-  // Ex.: 'https://wa.me/55DDDNUMERO?text=Ol%C3%A1!'
   WHATSAPP_URL: '',
 };
 
-// Contatos (deixe '' o que ainda não existir)
+// Contatos
 const CONTATO = {
   telefone: '',
   whatsapp: CONFIG.WHATSAPP_URL,
   instagram: ''
-  // Ex.: https://instagram.com/seuperfil
 };
 
-// Vitrine: edite, adicione ou remova itens.
-// Imagem: coloque o arquivo na pasta assets.
+// Categorias
 const CATEGORIAS = [
   'Marmitas saudáveis',
   'Refeições prontas',
@@ -34,6 +31,7 @@ const CATEGORIAS = [
   'Sobremesas'
 ];
 
+// Produtos
 const PRODUTOS = [
   {
     nome: 'Salada Tropical',
@@ -84,17 +82,13 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({
 }[c]));
 
 
-/* ---------- Fotos ausentes viram espaço reservado ---------- */
+/* ---------- Fotos ausentes ---------- */
 
 function marcarImagensOpcionais() {
   document.querySelectorAll('img[data-optional]').forEach((img) => {
-
     const vazio = () => {
       const slot = img.closest('.slot');
-
-      if (slot) {
-        slot.classList.add('is-empty');
-      }
+      if (slot) slot.classList.add('is-empty');
     };
 
     img.addEventListener('error', vazio);
@@ -109,7 +103,6 @@ function marcarImagensOpcionais() {
 /* ---------- Vitrine de produtos ---------- */
 
 function montarVitrine() {
-
   $('#categorias').innerHTML = CATEGORIAS
     .map((c) => `<span>${esc(c)}</span>`)
     .join('');
@@ -133,14 +126,11 @@ function montarVitrine() {
 /* ---------- Contatos do rodapé ---------- */
 
 function montarContatos() {
-
   const c = CONTATO;
 
   const vazio = (t) => `<li><em>${t}: a informar</em></li>`;
 
   $('#contatos').innerHTML = [
-
-    // Como a Leve Fit é fictícia, não apresenta endereço físico.
     '<li><em>Localização: marca fictícia, sem endereço físico.</em></li>',
 
     c.telefone
@@ -162,11 +152,9 @@ function montarContatos() {
 /* ---------- WhatsApp flutuante ---------- */
 
 function configurarWhatsApp() {
-
   const url = CONFIG.WHATSAPP_URL;
   const wa = $('#wa');
 
-  // O botão flutuante só aparece quando houver um link configurado.
   if (url) {
     wa.href = url;
     wa.hidden = false;
@@ -191,23 +179,18 @@ const abertoEm = Date.now();
 let enviando = false;
 
 
-// Máscara (99) 99999-9999 / (99) 9999-9999
+/* ---------- Máscara do telefone ---------- */
 
 elTel.addEventListener('input', () => {
-
   const d = elTel.value.replace(/\D/g, '').slice(0, 11);
 
   elTel.value = d.length > 10
     ? d.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3')
-
     : d.length > 6
       ? d.replace(/^(\d{2})(\d{4})(\d{0,4})$/, '($1) $2-$3')
-
       : d.length > 2
         ? d.replace(/^(\d{2})(\d{0,5})$/, '($1) $2')
-
-        : d.replace(/^(\d*)$/, '$1');
-
+        : d;
 });
 
 
@@ -217,14 +200,10 @@ const DDDS = new Set(
   '11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'.split(' ')
 );
 
-
 function erroNome(v) {
-
   const t = v.trim().replace(/\s+/g, ' ');
 
-  if (!t) {
-    return 'Informe seu nome completo.';
-  }
+  if (!t) return 'Informe seu nome completo.';
 
   if (!/^[A-Za-zÀ-ÿ'´`^~.\- ]+$/.test(t)) {
     return 'Use apenas letras no nome.';
@@ -237,22 +216,12 @@ function erroNome(v) {
     : '';
 }
 
-
 function erroTel(v) {
-
   const d = v.replace(/\D/g, '');
 
-  if (!d) {
-    return 'Informe seu telefone com DDD.';
-  }
-
-  if (d.length < 10) {
-    return 'Telefone incompleto. Use DDD + número.';
-  }
-
-  if (!DDDS.has(d.slice(0, 2))) {
-    return 'DDD inválido.';
-  }
+  if (!d) return 'Informe seu telefone com DDD.';
+  if (d.length < 10) return 'Telefone incompleto. Use DDD + número.';
+  if (!DDDS.has(d.slice(0, 2))) return 'DDD inválido.';
 
   if (d.length === 11 && d[2] !== '9') {
     return 'Celular com 11 dígitos deve começar com 9 após o DDD.';
@@ -265,21 +234,12 @@ function erroTel(v) {
   return '';
 }
 
-
 function mostrarErro(el, errEl, msg) {
-
   errEl.textContent = msg;
-
-  el.setAttribute(
-    'aria-invalid',
-    msg ? 'true' : 'false'
-  );
-
+  el.setAttribute('aria-invalid', msg ? 'true' : 'false');
 }
 
-
 function validar() {
-
   const a = erroNome(elNome.value);
   const b = erroTel(elTel.value);
 
@@ -297,44 +257,24 @@ function validar() {
   return !(a || b || c);
 }
 
-
 elNome.addEventListener('blur', () => {
-
-  mostrarErro(
-    elNome,
-    $('#nome-err'),
-    erroNome(elNome.value)
-  );
-
+  mostrarErro(elNome, $('#nome-err'), erroNome(elNome.value));
 });
 
-
 elTel.addEventListener('blur', () => {
-
-  mostrarErro(
-    elTel,
-    $('#tel-err'),
-    erroTel(elTel.value)
-  );
-
+  mostrarErro(elTel, $('#tel-err'), erroTel(elTel.value));
 });
 
 
 /* ---------- Mensagens e carregamento ---------- */
 
 function setStatus(msg, erro = false) {
-
   elStatus.textContent = msg;
-
   elStatus.classList.toggle('is-err', erro);
-
 }
 
-
 function setCarregando(on) {
-
   enviando = on;
-
   btnEnviar.disabled = on;
 
   $('.spin', btnEnviar).hidden = !on;
@@ -342,20 +282,12 @@ function setCarregando(on) {
   $('.lbl', btnEnviar).textContent = on
     ? 'Enviando…'
     : 'Quero meu e-book gratuito!';
-
 }
 
 
-/* ---------- Chave para evitar cadastros duplicados ---------- */
-
-/*
-  A mesma chave é reutilizada nas novas tentativas do mesmo cadastro.
-  Assim, uma falha de rede seguida de "tentar de novo"
-  não cria uma linha duplicada na planilha.
-*/
+/* ---------- Chave contra cadastros duplicados ---------- */
 
 function chaveDe(nome, tel) {
-
   const base = `${nome.trim().toLowerCase()}|${tel.replace(/\D/g, '')}`;
 
   let k = null;
@@ -365,11 +297,10 @@ function chaveDe(nome, tel) {
   } catch (_) {}
 
   if (!k || k.base !== base) {
-
     k = {
       base,
       id: (
-        crypto.randomUUID
+        typeof crypto !== 'undefined' && crypto.randomUUID
           ? crypto.randomUUID()
           : String(Date.now()) + Math.random().toString(16).slice(2)
       )
@@ -378,29 +309,19 @@ function chaveDe(nome, tel) {
     try {
       sessionStorage.setItem('lf_key', JSON.stringify(k));
     } catch (_) {}
-
   }
 
   return k.id;
 }
 
 
-/* ---------- Contrato com o Google Apps Script ---------- */
-
-/*
-  buildPayload(): corpo enviado ao doPost(e).
-  isSucesso(): como interpretar a resposta.
-
-  Se o doPost implantado esperar outros nomes de campo,
-  ajuste SOMENTE estas duas funções.
-*/
+/* ---------- Dados enviados ao Google Sheets ---------- */
 
 function buildPayload() {
-
   return {
-
     nome: elNome.value.trim().replace(/\s+/g, ' '),
 
+    // Envia o telefone com DDD.
     telefone: elTel.value.trim(),
 
     origem: CONFIG.ORIGEM,
@@ -409,32 +330,26 @@ function buildPayload() {
 
     consentimentoNovidades: $('#novidades').checked ? 'Sim' : 'Não',
 
-    website: form.website.value,
+    website: form.querySelector('[name="website"]').value,
 
     tempoPreenchimentoMs: Date.now() - abertoEm,
 
     chave: chaveDe(elNome.value, elTel.value),
-
   };
-
 }
 
-
 const isSucesso = (r) => {
-
   return r && (
     r.ok === true ||
     r.success === true ||
     r.status === 'success'
   );
-
 };
 
 
 /* ---------- Envio para o Google Sheets ---------- */
 
 async function enviarAoSheets(payload) {
-
   const ctl = new AbortController();
 
   const t = setTimeout(
@@ -443,12 +358,7 @@ async function enviarAoSheets(payload) {
   );
 
   try {
-
-    // text/plain evita o preflight CORS,
-    // que o Apps Script não responde.
-
     const resp = await fetch(CONFIG.ENDPOINT, {
-
       method: 'POST',
 
       headers: {
@@ -460,14 +370,11 @@ async function enviarAoSheets(payload) {
       signal: ctl.signal,
 
       redirect: 'follow',
-
     });
-
 
     if (!resp.ok) {
       throw new Error('HTTP ' + resp.status);
     }
-
 
     const texto = await resp.text();
 
@@ -479,31 +386,40 @@ async function enviarAoSheets(payload) {
       throw new Error('Resposta inesperada do servidor.');
     }
 
-
     if (!isSucesso(json)) {
-
       throw new Error(
         json && (json.message || json.error)
           || 'Cadastro não confirmado.'
       );
-
     }
 
     return json;
 
   } finally {
-
     clearTimeout(t);
-
   }
-
 }
 
 
-/* ---------- Evento de envio do formulário ---------- */
+/* ---------- Preparar download do PDF ---------- */
+
+function liberarDownload() {
+  const a = $('#baixar');
+
+  // Caminho do arquivo PDF na pasta assets.
+  a.href = CONFIG.PDF;
+
+  // Nome que será utilizado ao baixar.
+  a.download = CONFIG.NOME_PDF;
+
+  // O link só fica disponível após cadastro confirmado.
+  a.hidden = false;
+}
+
+
+/* ---------- Envio do formulário ---------- */
 
 form.addEventListener('submit', async (e) => {
-
   e.preventDefault();
 
   if (enviando || !validar()) {
@@ -511,136 +427,90 @@ form.addEventListener('submit', async (e) => {
   }
 
   setStatus('');
-
   setCarregando(true);
 
   try {
+    const payload = buildPayload();
 
-    await enviarAoSheets(buildPayload());
+    await enviarAoSheets(payload);
 
-    // Só agora o link do PDF é colocado na página.
-
-    const a = $('#baixar');
-
-    a.href = CONFIG.PDF;
+    // Libera o PDF somente após a confirmação do cadastro.
+    liberarDownload();
 
     form.hidden = true;
-
     $('#sucesso').hidden = false;
 
-    a.focus();
+    $('#baixar').focus();
 
     try {
       sessionStorage.removeItem('lf_key');
     } catch (_) {}
 
-
   } catch (err) {
-
     const rede =
       err.name === 'AbortError' ||
       err instanceof TypeError;
 
     setStatus(
-
       rede
         ? 'Não conseguimos confirmar seu cadastro (conexão lenta ou instável). Toque em “Quero meu e-book gratuito!” para tentar de novo; seu cadastro não será duplicado.'
-
         : 'Não foi possível concluir o cadastro agora. Tente novamente em instantes.',
-
       true
-
     );
 
     console.error('[Leve Fit] falha no cadastro:', err);
 
   } finally {
-
     setCarregando(false);
-
   }
-
 });
 
 
 /* ---------- Extras da página ---------- */
 
 function extras() {
-
-  // Atualiza o ano do rodapé.
-
   $('#ano').textContent = new Date().getFullYear();
-
-
-  // Botão de voltar ao topo.
 
   const top = $('#totop');
 
   addEventListener('scroll', () => {
-
     top.hidden = scrollY < 600;
-
   }, { passive: true });
 
-
   top.addEventListener('click', () => {
-
     scrollTo({
       top: 0,
       behavior: 'smooth'
     });
-
   });
 
-
-  // Abre a janela de política de privacidade.
-
+  // Política de privacidade.
   document.querySelectorAll('[data-open]').forEach((b) => {
-
     b.addEventListener('click', () => {
-
       document.getElementById(b.dataset.open).showModal();
-
     });
-
   });
 
-
-  // Animação de entrada das seções.
-
+  // Animações de entrada.
   const io = 'IntersectionObserver' in window
-
     ? new IntersectionObserver(
-
         (es) => es.forEach((en) => {
-
           if (en.isIntersecting) {
-
             en.target.classList.add('in');
-
             io.unobserve(en.target);
-
           }
-
         }),
-
         { threshold: .12 }
-
       )
-
     : null;
 
-
   document.querySelectorAll('.reveal').forEach((el) => {
-
     if (io) {
       io.observe(el);
     } else {
       el.classList.add('in');
     }
-
   });
-
 }
 
 
