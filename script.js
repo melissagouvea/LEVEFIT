@@ -1,14 +1,17 @@
-
 /* ===== LEVE FIT | script.js =====
    Tudo que é editável fica no bloco CONFIG logo abaixo. */
 'use strict';
 
 const CONFIG = {
-  // Endpoint do Google Apps Script
+  // URL do App da Web do Google Apps Script (termina em /exec)
   ENDPOINT: 'https://script.google.com/macros/s/AKfycby0YFKJiCAz28KzfydDbk-GgURaPJgs7ExD_bQNVhYSbKhy6Zbt0mOFyY6TjsfGm5kc/exec',
   ORIGEM: 'Landing page Leve Fit - e-book',
-  PDF: 'assets/ebook-levefit.pdf',
-  NOME_PDF: 'Ebook-Leve-Fit.pdf',
+
+  // Onde o PDF pode estar. O primeiro caminho que existir é usado.
+  PDF_CANDIDATOS: ['assets/ebook-levefit.pdf', 'ebook-levefit.pdf'],
+  // Nome do arquivo quando a pessoa baixar
+  NOME_PDF: 'ebook-levefit.pdf',
+
   TIMEOUT_MS: 20000,
   WHATSAPP_URL: '',
 };
@@ -171,6 +174,11 @@ const elNome = $('#nome');
 const elTel = $('#telefone');
 const elPriv = $('#privacidade');
 
+// Campos opcionais: só funcionam se existirem no HTML
+const elEmail = $('#email');
+const elCaptcha = $('#captcha');
+const elPergunta = $('#pergunta');
+
 const elStatus = $('#status');
 const btnEnviar = $('#enviar');
 
@@ -179,22 +187,31 @@ const abertoEm = Date.now();
 let enviando = false;
 
 
-/* ---------- Máscara do telefone ---------- */
+/* ---------- Captcha de soma (opcional) ---------- */
+
+const capA = Math.floor(Math.random() * 9) + 1;
+const capB = Math.floor(Math.random() * 9) + 1;
+
+if (elPergunta) {
+  elPergunta.textContent = `Quanto é ${capA} + ${capB}?`;
+}
+
+
+/* ---------- Máscara do telefone: (00) 00000-0000 ---------- */
 
 elTel.addEventListener('input', () => {
-  const d = elTel.value.replace(/\D/g, '').slice(0, 11);
+  let v = elTel.value.replace(/\D/g, '').slice(0, 11);
 
-  elTel.value = d.length > 10
-    ? d.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3')
-    : d.length > 6
-      ? d.replace(/^(\d{2})(\d{4})(\d{0,4})$/, '($1) $2-$3')
-      : d.length > 2
-        ? d.replace(/^(\d{2})(\d{0,5})$/, '($1) $2')
-        : d;
+  if (v.length > 10) v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+  else if (v.length > 6) v = `(${v.slice(0, 2)}) ${v.slice(2, 6)}-${v.slice(6)}`;
+  else if (v.length > 2) v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+  else if (v.length > 0) v = `(${v}`;
+
+  elTel.value = v;
 });
 
 
-/* ---------- Validação do telefone ---------- */
+/* ---------- Validações ---------- */
 
 const DDDS = new Set(
   '11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99'.split(' ')
@@ -254,7 +271,21 @@ function validar() {
 
   (a ? elNome : b ? elTel : c ? elPriv : null)?.focus();
 
-  return !(a || b || c);
+  if (a || b || c) return false;
+
+  // Campos opcionais (só se existirem no HTML)
+  if (elEmail && elEmail.value.trim() &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(elEmail.value.trim())) {
+    setStatus('E-mail inválido.', true);
+    return false;
+  }
+
+  if (elCaptcha && Number(elCaptcha.value) !== capA + capB) {
+    setStatus('A soma está incorreta. Tente novamente.', true);
+    return false;
+  }
+
+  return true;
 }
 
 elNome.addEventListener('blur', () => {
@@ -315,36 +346,62 @@ function chaveDe(nome, tel) {
 }
 
 
-/* ---------- Dados enviados ao Google Sheets ---------- */
+/* ---------- Dados enviados ao Google Sheets ----------
+   O telefone vai com DOIS nomes ("whatsapp" e "telefone"), para funcionar
+   tanto com o Apps Script antigo (que lê "whatsapp") quanto com o novo. */
 
 function buildPayload() {
+  const tel = elTel.value.trim();
+
   return {
     nome: elNome.value.trim().replace(/\s+/g, ' '),
-
-    // Envia o telefone com DDD.
-    telefone: elTel.value.trim(),
+    email: elEmail ? elEmail.value.trim() : '',
+    whatsapp: tel,
+    telefone: tel,
 
     origem: CONFIG.ORIGEM,
-
     aceitePrivacidade: elPriv.checked ? 'Sim' : 'Não',
-
     consentimentoNovidades: $('#novidades').checked ? 'Sim' : 'Não',
 
     website: form.querySelector('[name="website"]').value,
-
     tempoPreenchimentoMs: Date.now() - abertoEm,
-
     chave: chaveDe(elNome.value, elTel.value),
   };
 }
 
-const isSucesso = (r) => {
-  return r && (
-    r.ok === true ||
-    r.success === true ||
-    r.status === 'success'
-  );
-};
+
+/* ---------- Como entender a resposta do Apps Script ----------
+   Aceita JSON ({ok:true}, {success:true}, {status:"success"}, {result:"success"})
+   ou texto simples ("OK"). Só é erro se a resposta disser que deu erro. */
+
+function interpretarResposta(texto) {
+  let json = null;
+
+  try { json = JSON.parse(texto); } catch (_) {}
+
+  if (json && typeof json === 'object') {
+    const st = String(json.status || json.result || json.resultado || '').toLowerCase();
+
+    const falhou =
+      json.ok === false ||
+      json.success === false ||
+      json.sucesso === false ||
+      /^(error|erro|fail|falha)/.test(st) ||
+      !!json.error ||
+      !!json.erro;
+
+    return falhou
+      ? { ok: false, msg: json.message || json.error || json.erro || 'Cadastro não confirmado.' }
+      : { ok: true };
+  }
+
+  // Página de erro do Google (HTML) ou texto dizendo que falhou
+  if (/<html|<!doctype|exception|exceção|erro|error/i.test(texto)) {
+    return { ok: false, msg: 'O servidor respondeu com erro.' };
+  }
+
+  return { ok: true };
+}
 
 
 /* ---------- Envio para o Google Sheets ---------- */
@@ -361,6 +418,7 @@ async function enviarAoSheets(payload) {
     const resp = await fetch(CONFIG.ENDPOINT, {
       method: 'POST',
 
+      // text/plain evita o bloqueio de CORS (não precisa de "preflight")
       headers: {
         'Content-Type': 'text/plain;charset=utf-8'
       },
@@ -377,23 +435,13 @@ async function enviarAoSheets(payload) {
     }
 
     const texto = await resp.text();
+    const r = interpretarResposta(texto);
 
-    let json;
-
-    try {
-      json = JSON.parse(texto);
-    } catch (_) {
-      throw new Error('Resposta inesperada do servidor.');
+    if (!r.ok) {
+      throw new Error(r.msg);
     }
 
-    if (!isSucesso(json)) {
-      throw new Error(
-        json && (json.message || json.error)
-          || 'Cadastro não confirmado.'
-      );
-    }
-
-    return json;
+    return r;
 
   } finally {
     clearTimeout(t);
@@ -401,18 +449,52 @@ async function enviarAoSheets(payload) {
 }
 
 
-/* ---------- Preparar download do PDF ---------- */
+/* ---------- Descobrir onde está o PDF ----------
+   Testa cada caminho de PDF_CANDIDATOS. Se o site responder mas o arquivo
+   não existir em nenhum, devolve null. Se não der para testar (ex.: abrindo
+   o arquivo direto no computador), usa o primeiro caminho. */
 
-function liberarDownload() {
+async function resolverPdf() {
+  let servidorRespondeu = false;
+
+  for (const url of CONFIG.PDF_CANDIDATOS) {
+    try {
+      const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+
+      servidorRespondeu = true;
+
+      const tipo = r.headers.get('content-type') || '';
+
+      if (r.ok && !/text\/html/i.test(tipo)) {
+        return url;
+      }
+    } catch (_) {}
+  }
+
+  return servidorRespondeu ? null : CONFIG.PDF_CANDIDATOS[0];
+}
+
+
+/* ---------- Liberar o download do PDF ---------- */
+
+function liberarDownload(url) {
   const a = $('#baixar');
 
-  // Caminho do arquivo PDF na pasta assets.
-  a.href = CONFIG.PDF;
+  if (!url) {
+    // Cadastro confirmado, mas o arquivo não foi encontrado no site
+    $('.ok-title').textContent =
+      'Cadastro confirmado! Não encontramos o arquivo do e-book no site agora. Fale com a Leve Fit para receber o seu guia.';
+    a.hidden = true;
+    return;
+  }
 
-  // Nome que será utilizado ao baixar.
-  a.download = CONFIG.NOME_PDF;
+  a.href = url;
+  a.setAttribute('download', CONFIG.NOME_PDF);
 
-  // O link só fica disponível após cadastro confirmado.
+  // Em celulares que não baixam direto, abre o PDF em outra aba
+  a.target = '_blank';
+  a.rel = 'noopener';
+
   a.hidden = false;
 }
 
@@ -426,21 +508,26 @@ form.addEventListener('submit', async (e) => {
     return;
   }
 
+  // Campo isca: se veio preenchido é robô. Finge sucesso, não envia e não libera o PDF.
+  if (form.querySelector('[name="website"]').value) {
+    form.hidden = true;
+    $('#sucesso').hidden = false;
+    return;
+  }
+
   setStatus('');
   setCarregando(true);
 
   try {
-    const payload = buildPayload();
+    await enviarAoSheets(buildPayload());
 
-    await enviarAoSheets(payload);
-
-    // Libera o PDF somente após a confirmação do cadastro.
-    liberarDownload();
+    // Só depois da confirmação do cadastro o PDF é liberado
+    liberarDownload(await resolverPdf());
 
     form.hidden = true;
     $('#sucesso').hidden = false;
 
-    $('#baixar').focus();
+    if (!$('#baixar').hidden) $('#baixar').focus();
 
     try {
       sessionStorage.removeItem('lf_key');
@@ -484,14 +571,14 @@ function extras() {
     });
   });
 
-  // Política de privacidade.
+  // Política de privacidade
   document.querySelectorAll('[data-open]').forEach((b) => {
     b.addEventListener('click', () => {
       document.getElementById(b.dataset.open).showModal();
     });
   });
 
-  // Animações de entrada.
+  // Animações de entrada
   const io = 'IntersectionObserver' in window
     ? new IntersectionObserver(
         (es) => es.forEach((en) => {
