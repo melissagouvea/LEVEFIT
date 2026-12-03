@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leve Fit | Coma bem, viva melhor. E-book gratuito</title>
+<meta name="description" content="Conheça a Leve Fit e baixe grátis o e-book “Comer Bem Pode Ser Mais Fácil!” com receitas práticas e saborosas para sua rotina.">
+<meta name="theme-color" content="#024022">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Leve Fit | Coma bem, viva melhor.">
+<meta property="og:description" content="Baixe grátis o e-book “Comer Bem Pode Ser Mais Fácil!”.">
+<meta property="og:image" content="assets/capa-ebook.jpg">
+<link rel="icon" href="assets/logo-levefit.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#ebook">Ir para o e-book</a>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="topo">
+  <div class="wrap hero__grid">
+    <div class="hero__text">
+      <span class="logo-pill"><img src="assets/logo.png" alt="Leve Fit" width="450" height="127"></span>
+      <h1>Mais sabor, mais praticidade, mais leveza para sua rotina.</h1>
+      <p>Descubra uma maneira mais prática e saborosa de cuidar da sua alimentação. Conheça a Leve Fit e encontre opções pensadas para acompanhar seu dia a dia.</p>
+      <div class="btns">
+        <a class="btn btn--lime" href="#ebook">Baixe nosso e-book gratuito</a>
+        <a class="btn btn--ghost" href="#sobre">Conheça a Leve Fit</a>
+      </div>
+      <small class="slogan">Coma bem, viva melhor.</small>
+    </div>
+
+    <div class="hero__img" aria-hidden="false">
+      <span class="blob"></span>
+      <img
+        class="p1"
+        src="assets/hero.png"
+        alt="Pessoa aproveitando uma refeição saudável da Leve Fit"
+        width="900"
+        height="900"
+        style="display:block; width:100%; max-width:520px; height:auto; object-fit:contain;"
+      >
+    </div>
+  </div>
+  <a class="scroll-ind" href="#ebook" aria-label="Rolar para baixo"><span></span></a>
+</header>
+
+<main>
+<!-- ===== E-BOOK ===== -->
+<section class="ebook" id="ebook">
+  <div class="wrap ebook__grid">
+
+    <div class="ebook__head reveal">
+      <p class="kicker">Um presente da Leve Fit para você!</p>
+      <h2>Comer bem pode ser mais fácil!</h2>
+      <p class="sub">Receitas práticas e saborosas para transformar sua rotina.</p>
+      <p>Um guia especial desenvolvido pela Leve Fit para ajudar você a descobrir que comer bem pode ser mais simples, saboroso e possível no dia a dia.</p>
+    </div>
+
+    <div class="ebook__side reveal">
+      <figure class="mockup">
+        <img src="assets/capa-ebook-levefit.png" alt="Capa do e-book Comer Bem Pode Ser Mais Fácil!, da Leve Fit" width="1075" height="1521">
+        <figcaption>12 páginas · PDF</figcaption>
+      </figure>
+
+      <div class="card form-card" id="cadastro">
+        <h3>Receba seu e-book gratuito</h3>
+        <form id="leadForm" novalidate>
+          <div class="field">
+            <label for="nome">Nome completo</label>
+            <input id="nome" name="nome" type="text" autocomplete="name" required aria-describedby="nome-err">
+            <span class="err" id="nome-err" role="alert"></span>
+          </div>
+          <div class="field">
+            <label for="telefone">Telefone com DDD</label>
+            <input id="telefone" name="telefone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(15) 99999-9999" required aria-describedby="tel-err">
+            <span class="err" id="tel-err" role="alert"></span>
+          </div>
+
+          <!-- Campo isca contra robôs -->
+          <div class="hp" aria-hidden="true">
+            <label>Site <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="privacidade" required>
+            <span>Li e aceito o <button type="button" class="link" data-open="privacidade-dlg">aviso de privacidade</button>. Meus dados serão usados para liberar o e-book e para contato sobre ele.</span>
+          </label>
+          <span class="err" id="priv-err" role="alert"></span>
+
+          <label class="check">
+            <input type="checkbox" id="novidades">
+            <span>Opcional: quero receber novidades e ofertas da Leve Fit pelo WhatsApp.</span>
+          </label>
+
+          <button class="btn btn--lime btn--block" id="enviar" type="submit">
+            <span class="spin" hidden></span>
+            <span class="lbl">Quero meu e-book gratuito!</span>
+          </button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="success" id="sucesso" hidden>
+          <p class="ok-title">PRONTINHO! Seu guia está preparado. Obrigado por conhecer a Leve Fit!</p>
+          <a class="btn btn--lime btn--block" id="baixar" href="#" target="_blank" rel="noopener" download>Baixar meu e-book em PDF</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="ebook__more reveal">
+      <h3>O que você vai encontrar</h3>
+      <ul class="mini">
+        <li>Apresentação: boas-vindas à cozinha sem complicação</li>
+        <li>Método do prato equilibrado</li>
+        <li>Organização e planejamento na cozinha</li>
+        <li>Pré-preparo e conservação dos alimentos</li>
+        <li>Cinco receitas completas</li>
+        <li>Planejamento semanal</li>
+        <li>Mitos e verdades sobre alimentação saudável</li>
+        <li>Encerramento e incentivo a pequenos hábitos</li>
+      </ul>
+      <h3>As cinco receitas</h3>
+      <ul class="pills">
+        <li><b>Café da manhã</b>Panqueca Dourada de Banana com Aveia</li>
+        <li><b>Almoço</b>Bowl Brasileiro de Frango Desfiado e Batata-Doce</li>
+        <li><b>Lanche da tarde</b>Bolinhos salgados de batata-doce com ricota e ervas</li>
+        <li><b>Jantar leve</b>Filé de Tilápia Grelhado com Espaguete de Abobrinha</li>
+        <li><b>Sobremesa</b>Mousse Cremosa de Cacau com Abacate</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== SOBRE ===== -->
+<section class="sobre" id="sobre">
+  <div class="wrap sobre__grid">
+    <div class="reveal">
+      <p class="kicker">Conheça a Leve Fit</p>
+      <h2>Muito mais que uma refeição.</h2>
+      <p>A Leve Fit acredita que cuidar da alimentação pode ser uma experiência prática, saborosa e agradável. Nossa proposta é aproximar uma alimentação equilibrada da rotina das pessoas, valorizando o sabor, a variedade e a praticidade.</p>
+    </div>
+    <ul class="values reveal">
+      <li>Praticidade</li>
+      <li>Sabor</li>
+      <li>Variedade</li>
+      <li>Cuidado</li>
+      <li>Qualidade</li>
+      <li>Sustentabilidade</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== PRODUTOS ===== -->
+<section class="produtos" id="produtos">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="kicker">Nossos produtos</p>
+      <h2>Um cardápio cheio de possibilidades!</h2>
+      <p class="chips" id="categorias"></p>
+    </div>
+    <div class="grid" id="vitrine"></div>
+    <p class="center">
+      <a class="btn btn--green" id="btnOpcoes" href="#entregas">Conheça nossas opções!</a>
+    </p>
+  </div>
+</section>
+
+<!-- ===== SUSTENTABILIDADE ===== -->
+<section class="verde" id="sustentabilidade">
+  <div class="wrap two">
+    <div class="reveal">
+      <p class="kicker kicker--lime">Embalagens sustentáveis</p>
+      <h2>Cuidar de você também é cuidar do planeta.</h2>
+      <p>A Leve Fit valoriza escolhas conscientes e busca incorporar a sustentabilidade também na apresentação de seus produtos.</p>
+      <ul class="ticks">
+        <li>Atenção aos materiais</li>
+        <li>Redução de desperdícios</li>
+        <li>Valorização de alternativas sustentáveis</li>
+        <li>Cuidado com a conservação dos alimentos</li>
+        <li>Apresentação organizada e prática</li>
+      </ul>
+    </div>
+    <figure class="slot reveal" data-label="Foto das embalagens — salve em assets/embalagens.png">
+      <img data-optional src="assets/embalagens.png" alt="Embalagens sustentáveis da Leve Fit" loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<!-- ===== EQUIPE ===== -->
+<section class="equipe" id="equipe">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="kicker">Nossa equipe</p>
+    </div>
+    <div class="duo">
+      <article class="person reveal">
+        <div class="person__img">
+          <img src="assets/nutricionista.png" alt="Nutricionista da Leve Fit" loading="lazy" width="622" height="983">
+        </div>
+        <h3>Cuidado e orientação em cada escolha.</h3>
+        <p>Acreditamos que a informação é uma parte importante de uma alimentação equilibrada. Nossa nutricionista representa o cuidado, o conhecimento e a orientação presentes na proposta da Leve Fit.</p>
+      </article>
+      <article class="person reveal">
+        <div class="person__img">
+          <img src="assets/cozinheiro.png" alt="Cozinheiro da Leve Fit" loading="lazy" width="578" height="1007">
+        </div>
+        <h3>Por trás de cada sabor, existe dedicação.</h3>
+        <p>Cada refeição envolve atenção, preparo e dedicação. Nosso cozinheiro representa o carinho e o cuidado colocados em cada preparação.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DONOS ===== -->
+<section class="donos" id="donos">
+  <div class="wrap two">
+    <figure class="slot slot--wide reveal" data-label="Foto dos donos da marca — salve em assets/donos.png">
+      <img data-optional src="assets/donos.png" alt="Donos da Leve Fit" loading="lazy">
+    </figure>
+    <div class="reveal">
+      <p class="kicker">Quem está por trás da marca</p>
+      <h2>Conheça quem criou a Leve Fit.</h2>
+      <p data-edit>Roberto e Helena Martins são um casal que compartilha o sonho de transformar a alimentação saudável em um hábito mais prático e prazeroso. Juntos, fundaram a Leve Fit, unindo dedicação, experiência e paixão pela gastronomia para oferecer refeições saborosas e equilibradas. Acreditam que comer bem vai além da alimentação: é uma forma de cuidar da saúde, valorizar a qualidade de vida e respeitar o meio ambiente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ENTREGAS ===== -->
+<section class="entregas verde" id="entregas">
+  <div class="wrap two">
+    <figure class="slot reveal" data-label="Foto do entregador — salve em assets/entregador.png">
+      <img data-optional src="assets/entregador.png" alt="Entregador da Leve Fit com uniforme da marca" loading="lazy">
+    </figure>
+    <div class="reveal">
+      <p class="kicker kicker--lime">Entregas</p>
+      <h2>A Leve Fit chega até você!</h2>
+      <p>Mais praticidade para sua rotina! Você pode conhecer nossos produtos e contar com a comodidade das entregas da Leve Fit.</p>
+      <p>Receba suas opções favoritas com praticidade e aproveite refeições pensadas para acompanhar o seu dia a dia.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LOJA FÍSICA ===== -->
+<section class="loja" id="loja">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="kicker">Nossa loja física</p>
+      <h2>Um espaço pensado para a Leve Fit!</h2>
+    </div>
+    <div class="loja__grid">
+      <figure class="slot slot--wide reveal" data-label="Foto da fachada — salve em assets/fachada.png">
+        <img data-optional src="assets/fachada.png" alt="Fachada da loja Leve Fit" loading="lazy">
+      </figure>
+      <div class="card loja-info reveal">
+        <h3>Conheça nosso espaço!</h3>
+        <p>A Leve Fit é uma marca fictícia desenvolvida para este projeto. Por isso, não possui um endereço físico real para visitação.</p>
+        <p>A fachada apresentada representa a proposta visual de como seria nosso espaço: um ambiente acolhedor, moderno e conectado à nossa identidade.</p>
+        <p>Enquanto isso, nossa proposta é levar mais praticidade e sabor para a rotina por meio dos nossos produtos e serviços de entrega.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DIFERENCIAIS ===== -->
+<section class="difs" id="diferenciais">
+  <div class="wrap">
+    <div class="head reveal">
+      <h2>Por que conhecer a Leve Fit?</h2>
+    </div>
+    <div class="grid grid--5">
+      <article class="dif reveal">
+        <i aria-hidden="true">⏱</i>
+        <h3>Praticidade</h3>
+        <p>Soluções pensadas para o cotidiano.</p>
+      </article>
+      <article class="dif reveal">
+        <i aria-hidden="true">🥗</i>
+        <h3>Variedade</h3>
+        <p>Opções para diferentes momentos do dia.</p>
+      </article>
+      <article class="dif reveal">
+        <i aria-hidden="true">👩‍🍳</i>
+        <h3>Atenção ao preparo</h3>
+        <p>Cuidado em cada etapa da cozinha.</p>
+      </article>
+      <article class="dif reveal">
+        <i aria-hidden="true">💚</i>
+        <h3>Sabor e cuidado</h3>
+        <p>Refeições feitas para dar gosto de comer bem.</p>
+      </article>
+      <article class="dif reveal">
+        <i aria-hidden="true">🌱</i>
+        <h3>Proposta sustentável</h3>
+        <p>Escolhas conscientes na apresentação.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CHAMADA FINAL ===== -->
+<section class="final" id="final">
+  <div class="wrap center reveal">
+    <h2>Sua rotina pode ter mais sabor!</h2>
+    <p>Conheça a Leve Fit, descubra nossas opções e aproveite nosso guia gratuito para encontrar novas ideias para sua alimentação.</p>
+    <div class="btns btns--center">
+      <a class="btn btn--lime" href="#cadastro">Baixar e-book gratuito</a>
+      <a class="btn btn--ghost" href="#produtos">Conhecer nossos produtos</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===== RODAPÉ ===== -->
+<footer class="footer">
+  <div class="wrap footer__grid">
+    <div>
+      <span class="logo-pill">
+        <img src="assets/logo.png" alt="Leve Fit" width="450" height="127" loading="lazy">
+      </span>
+      <p class="slogan">Coma bem, viva melhor.</p>
+      <p>Alimentação prática, saborosa e equilibrada para a sua rotina.</p>
+    </div>
+    <ul class="contacts" id="contatos">
+      <!-- Preenchido por script.js > CONTATO -->
+    </ul>
+  </div>
+  <div class="wrap footer__bar">
+    <button type="button" class="link" data-open="privacidade-dlg">Política de privacidade</button>
+    <span>© <span id="ano"></span> Leve Fit. Todos os direitos reservados.</span>
+  </div>
+</footer>
+
+<a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-label="Falar pelo WhatsApp" hidden>WhatsApp</a>
+<button class="totop" id="totop" aria-label="Voltar ao topo" hidden>↑</button>
+
+<dialog id="privacidade-dlg" aria-labelledby="priv-t">
+  <h3 id="priv-t">Aviso e política de privacidade</h3>
+  <p><b>Quais dados coletamos:</b> nome completo e telefone, informados por você neste formulário, além da data e hora do cadastro e de suas escolhas de consentimento.</p>
+  <p><b>Para que usamos:</b> liberar o download do e-book e entrar em contato sobre ele. Se você marcar a caixa opcional, também enviaremos novidades e ofertas da Leve Fit pelo WhatsApp. Essa autorização é separada e você pode retirá-la quando quiser.</p>
+  <p><b>Onde ficam:</b> em planilha de acesso restrito da Leve Fit. Não vendemos seus dados.</p>
+  <p><b>Seus direitos (LGPD):</b> acessar, corrigir ou pedir a exclusão dos seus dados, pelos contatos informados no rodapé.</p>
+  <form method="dialog">
+    <button class="btn btn--green">Fechar</button>
+  </form>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>
